@@ -31,22 +31,32 @@ class LspAstGrep(LspPlugin):
 
     @classmethod
     def on_pre_start_async(cls, context: OnPreStartContext) -> None:
-        package_name = cls.plugin_storage_path.name
         NodeManager.on_pre_start_async(
             context,
             cls.plugin_storage_path,
-            ResourcePath('Packages', package_name, 'server'),
+            cls._server_resource_path(),
             SERVER_BINARY,
-            node_version_requirement='>=18',
+            node_version_requirement='*',
         )
         cls._binary_path = context.variables['server_path']
 
     @classmethod
     def binary_path(cls) -> str:
-        """Path to the ast-grep binary used by the CLI features."""
+        """
+        Path to the ast-grep binary used by the CLI features.
+
+        Installs the server on first use if the language server hasn't started yet. Blocking, call off the main thread.
+        """
         if not cls._binary_path:
-            raise RuntimeError("[LSP-ast-grep] ast-grep is not installed yet. Open a supported file to install it.")
+            node_runner = NodeManager.resolve(cls.plugin_storage_path.name, '*')
+            server_directory = node_runner.install_versioned_project_dependencies(
+                cls._server_resource_path(), cls.plugin_storage_path)
+            cls._binary_path = str(server_directory / SERVER_BINARY)
         return cls._binary_path
+
+    @classmethod
+    def _server_resource_path(cls) -> ResourcePath:
+        return ResourcePath('Packages', cls.plugin_storage_path.name, 'server')
 
 
 def find_config(start_path: str, config_name: str) -> Path | None:

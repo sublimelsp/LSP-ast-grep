@@ -1,44 +1,40 @@
 from __future__ import annotations
 
-from LSP.plugin import ClientConfig
-from LSP.plugin import WorkspaceFolder
-from lsp_utils import NpmClientHandler
+from LSP.plugin import LspPlugin
+from LSP.plugin import OnPreStartContext
+from LSP.plugin import PluginStartError
+from lsp_utils import NodeManager
 from pathlib import Path
+from sublime_lib import ResourcePath
 from typing import final
 from typing_extensions import override
-import sublime
 
 
 def plugin_loaded() -> None:
-    LspAstGrep.setup()
+    LspAstGrep.register()
 
 
 def plugin_unloaded() -> None:
-    LspAstGrep.cleanup()
+    LspAstGrep.unregister()
 
 
 @final
-class LspAstGrep(NpmClientHandler):
-    package_name = str(__package__)
-    server_directory = "server"
-    server_binary_path = str(Path(server_directory) / "node_modules" / "@ast-grep" / "cli" / "ast-grep")
+class LspAstGrep(LspPlugin):
 
     @classmethod
     @override
-    def can_start(
-        cls,
-        window: sublime.Window,
-        initiating_view: sublime.View,
-        workspace_folders: list[WorkspaceFolder],
-        configuration: ClientConfig,
-    ) -> str | None:
-        if workspace_folders:
-            folder = workspace_folders[0]
-            config_name = configuration.settings.get('astGrep.configurationPath') or 'sgconfig.yml'
-            config = find_config(folder.path, config_name)
-            if config:
-                return None
-        return "scanning complete"  # a better error message like "lsp not started because sgconfig.yml was not found"
+    def on_pre_start_async(cls, context: OnPreStartContext) -> None:
+        config_name = context.configuration.settings.get('astGrep.configurationPath') or 'sgconfig.yml'
+        if not context.workspace_folders or not find_config(context.workspace_folders[0].path, config_name):
+            raise PluginStartError(f"[LSP-ast-grep] Not started because {config_name} was not found.")
+        package_name = cls.plugin_storage_path.name
+        NodeManager.on_pre_start_async(
+            context,
+            cls.plugin_storage_path,
+            ResourcePath('Packages', package_name, 'server'),
+            Path('node_modules', '@ast-grep', 'cli', 'ast-grep'),
+            node_version_requirement='>=18',
+        )
 
 
 def find_config(start_path: str, config_name: str) -> Path | None:

@@ -3,7 +3,7 @@ from __future__ import annotations
 from .ast_grep.cli_client import AstGrepCli
 from .ast_grep.languages import get_language
 from .ast_grep.right_pane import RightPane
-from LSP.plugin.core.types import debounced
+from .ast_grep.utils import debounced
 import re
 import sublime
 import sublime_plugin

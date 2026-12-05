@@ -6,7 +6,7 @@ from .ast_grep.languages import get_json_schema
 from .ast_grep.languages import get_language
 from .ast_grep.right_pane import RightPane
 from .ast_grep.types import Match
-from LSP.plugin.core.types import debounced
+from .ast_grep.utils import debounced
 from pathlib import Path
 from typing import cast
 from typing import List

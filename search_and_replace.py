@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from .ast_grep.cli_client import AstGrepCli
 from .ast_grep.confirm_panel import BUTTONS_TEMPLATE
+from .ast_grep.folders import update_folder_phantoms
 from .ast_grep.languages import get_json_schema
 from .ast_grep.languages import get_language
 from .ast_grep.right_pane import RightPane
 from .ast_grep.types import Match
 from .ast_grep.utils import debounced
-from pathlib import Path
 from typing import cast
 from typing import List
 from typing import Literal
@@ -23,8 +23,9 @@ class HiglightMatcher(AstGrepCli):
             return
         mode: Literal["pattern", "advanced"] = 'pattern'
         active_view_in_group_one = window.active_view_in_group(1)
+        if active_view_in_group_one is None:
+            return
         view_id = active_view_in_group_one.settings().get("ast-grep.view")
-        mode = 'pattern'
         if view_id == "yaml-rule-view":
             mode = "advanced"
         query_view = RightPane.pattern_view(window) if mode == 'pattern' else RightPane.yaml_rule_view(window)
@@ -129,7 +130,6 @@ class lsp_ast_grep_open_command(sublime_plugin.WindowCommand):
         folders = self.window.folders()
         if not folders:
             return
-        cwd = folders[0]
         pattern_syntax = 'Packages/LSP-ast-grep/AstGrepPattern.sublime-syntax'
         pattern_view = RightPane.pattern_view(self.window)
         if not pattern_view:
@@ -143,20 +143,7 @@ class lsp_ast_grep_open_command(sublime_plugin.WindowCommand):
             pattern_view.settings().set('is_widget', True)  # when pasting this prevents auto-setting the sytnax
             pattern_view.set_name('Pattern')
             pattern_view.set_scratch(True)
-        folders = self.window.settings().get('lsp_ast_grep_pattern_in_folder') or []
-        if isinstance(folders, list) and folders:
-            relative_folder_names= [Path(f).relative_to(cwd) for f in folders]
-            html = "<div style='color: color(var(--foreground) alpha(0.50))'>Pattern in Folder: " + " ".join([
-                f'<span style="background-color: color(var(--foreground) alpha(0.20)); color: var(--foreground); padding: 4px; border-radius: 10px; margin-right: 5px;">{f}</span>'
-                for f in relative_folder_names
-            ]) + '</div>'
-            pattern_view.erase_phantoms('lsp_ast_grep_where_phantom')
-            pattern_view.add_phantom(
-                "lsp_ast_grep_where_phantom",
-                sublime.Region(0, 0),
-                html,
-                sublime.LAYOUT_BLOCK
-            )
+        update_folder_phantoms(self.window)
         self.window.set_view_index(pattern_view, 1, 0)
 
         yaml_syntax = 'Packages/LSP-ast-grep/AstGrepYaml.sublime-syntax'

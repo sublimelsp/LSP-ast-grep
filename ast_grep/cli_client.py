@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from ..plugin import LspAstGrep
+from .folders import ignore_globs
 from .types import Match
 from functools import partial
 from typing import Callable
@@ -68,10 +69,11 @@ class AstGrepCli:
             return
         cwd = folders[0]
         search_paths = pattern_in_folder or paths or folders
+        globs = ignore_globs(window)
 
         def run_search() -> None:
             ast_cli = LspAstGrep.binary_path()
-            cmd = [ast_cli, 'run', '--pattern', search_query, f'--strictness={strictness}', '--json=stream', '--threads', '1', *search_paths]
+            cmd = [ast_cli, 'run', '--pattern', search_query, f'--strictness={strictness}', '--json=stream', '--threads', '1', *globs, *search_paths]
             process = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             AstGrepCli.process = process
             matches: dict[str, list[Match]] = {}
@@ -115,10 +117,11 @@ class AstGrepCli:
             return
         cwd = folders[0]
         search_paths = pattern_in_folder or paths or folders
+        globs = ignore_globs(window)
 
         def run_replace() -> None:
             ast_cli = LspAstGrep.binary_path()
-            cmd = [ast_cli, 'run', '--threads', '1', '--pattern', search_query, f'--strictness={strictness}', '--rewrite', replace_query]
+            cmd = [ast_cli, 'run', '--threads', '1', '--pattern', search_query, f'--strictness={strictness}', '--rewrite', replace_query, *globs]
             if update_all:
                 cmd.append('--update-all')
             else:

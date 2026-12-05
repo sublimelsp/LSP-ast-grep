@@ -4,6 +4,10 @@
         "command": "lsp_ast_grep_pattern_clear_folders",
     },
     {
+        "caption": "Clear \"Ignore Pattern in Folder\"",
+        "command": "lsp_ast_grep_ignore_pattern_clear_folders",
+    },
+    {
         "caption": "Strictness",
         "children": [
             {

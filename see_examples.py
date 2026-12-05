@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from typing_extensions import override
 import sublime
 import sublime_plugin
 
 
 class LspAstGrepOpenGuideCommand(sublime_plugin.WindowCommand):
-    @override
     def run(self, file: str) -> None:
         self.window.focus_group(0)
         content = sublime.load_resource(file)

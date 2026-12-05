@@ -6,8 +6,6 @@ from LSP.plugin import OnPreStartContext
 from lsp_utils import NodeManager
 from pathlib import Path
 from sublime_lib import ResourcePath
-from typing import final
-from typing_extensions import override
 
 
 def plugin_loaded() -> None:
@@ -21,12 +19,10 @@ def plugin_unloaded() -> None:
 SERVER_BINARY = Path('node_modules', '@ast-grep', 'cli', 'ast-grep')
 
 
-@final
 class LspAstGrep(LspPlugin):
     _binary_path: str | None = None
 
     @classmethod
-    @override
     def is_applicable_async(cls, context: IsApplicableContext) -> bool:
         if not super().is_applicable_async(context) or not context.workspace_folders:
             return False
@@ -34,7 +30,6 @@ class LspAstGrep(LspPlugin):
         return find_config(context.workspace_folders[0].path, config_name) is not None
 
     @classmethod
-    @override
     def on_pre_start_async(cls, context: OnPreStartContext) -> None:
         package_name = cls.plugin_storage_path.name
         NodeManager.on_pre_start_async(

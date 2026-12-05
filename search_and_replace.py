@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import cast
 from typing import List
 from typing import Literal
-from typing_extensions import override
 import re
 import sublime
 import sublime_plugin
@@ -118,7 +117,6 @@ class HiglightMatcher(AstGrepCli):
 
 
 class lsp_ast_grep_open_command(sublime_plugin.WindowCommand):
-    @override
     def run(self) -> None:
         active_view = self.window.active_view()
         self.window.set_layout(
@@ -197,7 +195,6 @@ class lsp_ast_grep_pattern_and_rewrite_command(sublime_plugin.WindowCommand, Ast
         super().__init__(window)
         self.phantom_set: sublime.PhantomSet
 
-    @override
     def run(self) -> None:
         pattern_view = RightPane.pattern_view(self.window)
         if not pattern_view:
@@ -333,7 +330,6 @@ class lsp_ast_grep_pattern_and_rewrite_command(sublime_plugin.WindowCommand, Ast
 
 
 class lsp_ast_grep_accept_replace_command(sublime_plugin.WindowCommand, AstGrepCli):
-    @override
     def run(self, search_query: str, replace_query: str) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
         def on_done(_matches: dict[str, list[Match]]) -> None:
             self.window.status_message("LSP-ast-grep: Edits applied.")
@@ -342,7 +338,6 @@ class lsp_ast_grep_accept_replace_command(sublime_plugin.WindowCommand, AstGrepC
 
 
 class lsp_ast_grep_accept_yaml_rule_command(sublime_plugin.WindowCommand, AstGrepCli):
-    @override
     def run(self, inline_rules: str) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
         def on_done(_matches: dict[str, list[Match]]) -> None:
             self.window.status_message("LSP-ast-grep: Edits applied.")
@@ -351,7 +346,6 @@ class lsp_ast_grep_accept_yaml_rule_command(sublime_plugin.WindowCommand, AstGre
 
 
 class lsp_ast_grep_pattern_command(sublime_plugin.WindowCommand, AstGrepCli):
-    @override
     def run(self) -> None:
         pattern_view = RightPane.pattern_view(self.window)
         if not pattern_view:
@@ -421,7 +415,6 @@ class lsp_ast_grep_pattern_command(sublime_plugin.WindowCommand, AstGrepCli):
 
 class AstGrepHighlightMatchesListener(sublime_plugin.ViewEventListener, HiglightMatcher):
     @classmethod
-    @override
     def is_applicable(cls, settings: sublime.Settings) -> bool:
         return settings.get("ast-grep.view") in ["pattern-view", "yaml-rule-view"]
 
@@ -438,7 +431,6 @@ class AstGrepHighlightMatchesListener(sublime_plugin.ViewEventListener, Higlight
 
 class AstGrepCloseAndQueryContextListener(sublime_plugin.ViewEventListener, AstGrepCli):
     @classmethod
-    @override
     def is_applicable(cls, settings: sublime.Settings) -> bool:
         return settings.get('ast-grep.view') in ['pattern-view', 'rewrite-view', 'yaml-rule-view']
 
@@ -511,7 +503,6 @@ class LspAstGrepClearPanelCommand(sublime_plugin.TextCommand):
     A clear_panel command to clear the error panel.
     """
 
-    @override
     def run(self, edit: sublime.Edit) -> None:
         self.view.set_read_only(False)
         self.view.erase(edit, sublime.Region(0, self.view.size()))
@@ -519,7 +510,6 @@ class LspAstGrepClearPanelCommand(sublime_plugin.TextCommand):
 
 
 class LspAstGrepInsertCommand(sublime_plugin.TextCommand):
-    @override
     def run(self, edit: sublime.Edit, point: int = 0, characters: str = ""):
         self.view.set_read_only(False)
         _ = self.view.insert(edit, point, characters)
@@ -556,7 +546,6 @@ class lsp_ast_grep_run_rule_command(sublime_plugin.WindowCommand, AstGrepCli):
         super().__init__(window)
         self.phantom_set: sublime.PhantomSet
 
-    @override
     def run(self, inline_rules: str | None =None) -> None:
         inline_rules_query = inline_rules
         if inline_rules is None:

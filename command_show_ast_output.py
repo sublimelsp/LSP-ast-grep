@@ -4,18 +4,15 @@ from .ast_grep.cli_client import AstGrepCli
 from .ast_grep.languages import get_language
 from .ast_grep.right_pane import RightPane
 from LSP.plugin.core.types import debounced
-from typing_extensions import override
 import re
 import sublime
 import sublime_plugin
 
 
 class lsp_ast_grep_show_ast_command(sublime_plugin.TextCommand, AstGrepCli):
-    @override
     def is_visible(self) -> bool:
         return RightPane.is_active()
 
-    @override
     def run(self, edit: sublime.Edit) -> None:
         window = self.view.window()
         if not window:
